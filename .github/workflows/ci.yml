@@ -1,0 +1,43 @@
+name: Docker Build and Test
+on:
+ push:
+  branches: [ "main" ]
+
+jobs:
+ build-and-test:
+   runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t my-devops-web:ci .
+
+      - name: Run container and verify HTTP response
+        run: |
+        
+cat << 'EOF' > .github/workflows/ci.yml
+name: Docker Build and Test
+on:
+ push:
+  branches: [ "main" ]
+
+jobs:
+ build-and-test:
+   runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t my-devops-web:ci .
+
+      - name: Run container and verify HTTP response
+        run: |
+        
+          docker run -d --name ci-test -p 8080:80 my-devops-web:ci
+        sleep 2
+        curl -f http://localhost8080 | grep "DevOps Web App"
+        docker stop ci-test
